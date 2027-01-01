@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARKET.com - Trial Shopping Website</title>
+
+    <style>
+        /* --------------------------------------------------
+           1. Basic page settings and website colours
+        -------------------------------------------------- */
+
+        :root {
+            --header-color: midnightblue;
+            --navigation-color: darkslategray;
+            --highlight-color: sandybrown;
+            --button-color: orange;
+            --page-background: whitesmoke;
+            --card-background: white;
+            --main-text: black;
+            --muted-text: dimgray;
+            --link-color: teal;
+            --success-color: seagreen;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--page-background);
+            color: var(--main-text);
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        /* Use a darker colour scheme when the device is in dark mode. */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --page-background: black;
+                --card-background: midnightblue;
+                --main-text: whitesmoke;
+                --muted-text: darkgray;
+                --link-color: darkturquoise;
+            }
+        }
+
+        /* --------------------------------------------------
+           2. Opening animation
+        -------------------------------------------------- */
+
+        .intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background-color: var(--header-color);
+            color: white;
+            text-align: center;
+            animation: hide-intro 0.6s 3s forwards;
+        }
+
+        .skip-intro-button {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 6px 14px;
+            border: 1px solid white;
+            border-radius: 20px;
+            background: transparent;
+            color: white;
+        }
+
+        .intro-cart-icon {
+            font-size: 72px;
+            animation: move-cart 1.6s ease both;
+        }
+
+        .intro-brand {
+            font-size: clamp(40px, 10vw, 84px);
+            font-weight: 800;
+            animation: pop-in 0.7s 1.2s both;
+        }
+
+        .intro-brand span,
+        .website-logo span {
+            color: var(--highlight-color);
+        }
+
+        .intro-tagline {
+            margin-top: 8px;
+            color: var(--highlight-color);
+            font-size: 18px;
+            animation: pop-in 0.6s 2s both;
+        }
+
+        .loading-bar {
+            width: 220px;
+            height: 4px;
+            margin: 26px auto 0;
+            overflow: hidden;
+            background-color: lightgray;
+        }
+
+        .loading-bar-fill {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background-color: var(--highlight-color);
+            animation: fill-loading-bar 2.6s 0.3s both;
+        }
+
+        @keyframes hide-intro {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        @keyframes move-cart {
+            from {
+                transform: translateX(-60vw) rotate(-8deg);
+            }
+
+            70% {
+                transform: translateX(8px) rotate(3deg);
+            }
+        }
+
+        @keyframes pop-in {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.6);
+            }
+        }
+
+        @keyframes fill-loading-bar {
+            from {
+                width: 0;
+            }
+        }
+
+        /* --------------------------------------------------
+           3. Website header and category navigation
+        -------------------------------------------------- */
+
+        .website-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background-color: var(--header-color);
+            color: white;
+        }
+
+        .header-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+        }
+
+        .website-logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+        }
+
+        .cart-open-button {
+            padding: 6px 12px;
+            border: 0;
+            border-radius: 20px;
+            background-color: var(--button-color);
+            color: var(--header-color);
+        }
+
+        .cart-item-count {
+            display: inline-block;
+            min-width: 24px;
+            margin: 0 3px;
+            padding: 1px 6px;
+            border-radius: 12px;
+            background-color: white;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .category-navigation {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            padding: 6px 12px;
+            background-color: var(--navigation-color);
+        }
+
+        .category-button {
+            padding: 5px 12px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background: transparent;
+            color: white;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .category-button.active {
+            border-color: white;
+            background-color: steelblue;
+        }
+
+        /* --------------------------------------------------
+           4. Main banner and product layout
+        -------------------------------------------------- */
+
+        .hero-banner {
+            padding: 34px 20px 70px;
+            background: linear-gradient(
+                120deg,
+                midnightblue,
+                steelblue 60%,
+                sandybrown
+            );
+            color: white;
+        }
+
+        .hero-banner h1 {
+            max-width: 520px;
+            margin: 0 0 6px;
+            font-size: clamp(26px, 5vw, 44px);
+        }
+
+        .hero-banner p {
+            margin-bottom: 0;
+        }
+
+        .product-section {
+            max-width: 1280px;
+            margin: -48px auto 0;
+            padding: 0 14px 40px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            padding: 14px;
+            border-radius: 4px;
+            background-color: var(--card-background);
+            box-shadow: 0 1px 3px lightgray;
+        }
+
+        .product-picture {
+            display: grid;
+            height: 150px;
+            margin-bottom: 10px;
+            place-items: center;
+            border-radius: 4px;
+            font-size: 76px;
+        }
+
+        .product-name {
+            margin: 0 0 4px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .product-rating {
+            color: chocolate;
+            font-size: 14px;
+        }
+
+        .review-count {
+            margin-left: 4px;
+            color: var(--link-color);
+        }
+
+        .product-price {
+            margin: 4px 0;
+            font-size: 22px;
+        }
+
+        .old-price {
+            margin-left: 6px;
+            color: var(--muted-text);
+            font-size: 13px;
+        }
+
+        .delivery-message {
+            margin-bottom: 10px;
+            color: var(--success-color);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .add-to-cart-button {
+            display: block;
+            width: 100%;
+            margin-top: auto;
+            padding: 9px;
+            border: 0;
+            border-radius: 20px;
+            background-color: gold;
+            color: black;
+            text-align: center;
+        }
+
+        .add-to-cart-button.added {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        /* --------------------------------------------------
+           5. Shopping cart panel
+        -------------------------------------------------- */
+
+        .cart-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            justify-content: flex-end;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .cart-overlay.visible {
+            display: flex;
+        }
+
+        .cart-panel {
+            display: flex;
+            width: min(420px, 100%);
+            height: 100%;
+            flex-direction: column;
+            background-color: var(--card-background);
+            box-shadow: -4px 0 20px gray;
+        }
+
+        .cart-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background-color: var(--navigation-color);
+            color: white;
+        }
+
+        .cart-heading h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .cart-close-button {
+            border: 0;
+            background: transparent;
+            color: white;
+            font-size: 16px;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 16px;
+        }
+
+        .empty-cart-message {
+            color: var(--muted-text);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid lightgray;
+            font-size: 14px;
+        }
+
+        .remove-item-button {
+            display: block;
+            margin-top: 5px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--link-color);
+            font-size: 12px;
+        }
+
+        .cart-footer {
+            padding: 16px;
+            border-top: 1px solid lightgray;
+        }
+
+        .cart-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .place-order-button {
+            width: 100%;
+            padding: 10px;
+            border: 0;
+            border-radius: 20px;
+            background-color: var(--button-color);
+            color: black;
+            font-weight: 600;
+        }
+
+        .place-order-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* --------------------------------------------------
+           6. Order confirmation screen
+        -------------------------------------------------- */
+
+        .confirmation-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            overflow-y: auto;
+            padding: 24px 16px;
+            background-color: var(--page-background);
+        }
+
+        .confirmation-screen[hidden] {
+            display: none;
+        }
+
+        .confirmation-card {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 28px 24px;
+            border-radius: 8px;
+            background-color: var(--card-background);
+            text-align: center;
+        }
+
+        .confirmation-tick {
+            color: var(--success-color);
+            font-size: 64px;
+        }
+
+        .confirmation-items {
+            margin: 18px 0;
+            text-align: left;
+        }
+
+        .order-disclaimer {
+            margin: 16px 0;
+            padding: 12px;
+            border: 1px dashed darkgoldenrod;
+            border-radius: 6px;
+            background-color: cornsilk;
+            color: saddlebrown;
+            font-size: 14px;
+        }
+
+        .continue-shopping-button {
+            padding: 10px 26px;
+            border: 0;
+            border-radius: 20px;
+            background-color: var(--navigation-color);
+            color: white;
+        }
+
+        /* --------------------------------------------------
+           7. Footer and mobile screen settings
+        -------------------------------------------------- */
+
+        .website-footer {
+            padding: 20px;
+            color: var(--muted-text);
+            text-align: center;
+            font-size: 13px;
+        }
+
+        @media (max-width: 560px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .product-picture {
+                height: 110px;
+                font-size: 56px;
+            }
+
+            .product-card {
+                padding: 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-delay: 0s !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Opening animation shown when the website first loads. -->
+    <section class="intro-screen" id="introScreen">
+        <button class="skip-intro-button" id="skipIntroButton" type="button">
+            Skip
+        </button>
+
+        <div>
+            <div class="intro-cart-icon">🛒</div>
+            <div class="intro-brand">MARKET<span>.com</span></div>
+            <div class="intro-tagline">Everything you need, delivered.</div>
+
+            <div class="loading-bar">
+                <span class="loading-bar-fill"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Website heading and product category buttons. -->
+    <header class="website-header">
+        <div class="header-top-row">
+            <a class="website-logo" href="#home">MARKET<span>.com</span></a>
+
+            <button class="cart-open-button" id="openCartButton" type="button">
+                🛒 <span class="cart-item-count" id="cartItemCount">0</span> Cart
+            </button>
+        </div>
+
+        <nav class="category-navigation" aria-label="Product categories">
+            <button class="category-button active" data-category="all" type="button">All</button>
+            <button class="category-button" data-category="electronics" type="button">Electronics</button>
+            <button class="category-button" data-category="fashion" type="button">Fashion</button>
+            <button class="category-button" data-category="home" type="button">Home</button>
+            <button class="category-button" data-category="books" type="button">Books</button>
+            <button class="category-button" data-category="sports" type="button">Sports</button>
+            <button class="category-button" data-category="toys" type="button">Toys</button>
+        </nav>
+    </header>
+
+    <!-- Main banner at the top of the shopping page. -->
+    <main id="home">
+        <section class="hero-banner">
+            <h1>Year-end deals on everyday favourites</h1>
+            <p>Up to 60% off · Free delivery on all orders</p>
+        </section>
+
+        <!-- JavaScript adds the product cards inside this section. -->
+        <section class="product-section" aria-label="Available products">
+            <div class="product-grid" id="productGrid"></div>
+        </section>
+    </main>
+
+    <!-- Shopping cart opens when the customer clicks the Cart button. -->
+    <div class="cart-overlay" id="cartOverlay" aria-hidden="true">
+        <aside class="cart-panel" aria-label="Shopping cart">
+            <div class="cart-heading">
+                <h2>Your cart</h2>
+                <button class="cart-close-button" id="closeCartButton" type="button">
+                    ✕ Close
+                </button>
+            </div>
+
+            <div class="cart-items" id="cartItems">
+                <p class="empty-cart-message">Your cart is empty. Add something you like.</p>
+            </div>
+
+            <div class="cart-footer">
+                <div class="cart-total-row">
+                    <span>Subtotal</span>
+                    <strong id="cartSubtotal">₹0</strong>
+                </div>
+
+                <button class="place-order-button" id="placeOrderButton" type="button" disabled>
+                    Place your order
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- This screen appears after the customer places a sample order. -->
+    <section class="confirmation-screen" id="confirmationScreen" hidden>
+        <div class="confirmation-card">
+            <div class="confirmation-tick">✔</div>
+            <h2>Order confirmed</h2>
+            <p>Thank you for shopping with MARKET.com.</p>
+
+            <div class="confirmation-items" id="confirmationItems"></div>
+
+            <div class="order-disclaimer">
+                <strong>Disclaimer:</strong>
+                This is a trial model of a shopping website. No real order has
+                been placed and no payment was taken.
+            </div>
+
+            <p>Developed by <strong>Krishna Rai 2026B01010562</strong></p>
+
+            <button class="continue-shopping-button" id="continueShoppingButton" type="button">
+                Continue shopping
+            </button>
+        </div>
+    </section>
+
+    <footer class="website-footer">
+        MARKET.com is a trial model of a shopping website · Developed by Krishna Rai
+    </footer>
+
+    <script>
+        /* --------------------------------------------------
+           1. Product information
+
+           Each product has an ID, name, category, price,
+           old price, rating, icon and background colour.
+        -------------------------------------------------- */
+
+        const products = [
+            {
+                id: 1,
+                name: "Wireless Bluetooth Headphones, 40h battery",
+                category: "electronics",
+                price: 2499,
+                oldPrice: 4999,
+                rating: 4,
+                reviewCount: "12,840",
+                discount: "50% off",
+                icon: "🎧",
+                background: "aliceblue"
+            },
+            {
+                id: 2,
+                name: "Smart Watch with Heart-Rate Monitor",
+                category: "electronics",
+                price: 3299,
+                oldPrice: 6999,
+                rating: 4,
+                reviewCount: "8,921",
+                discount: "53% off",
+                icon: "⌚",
+                background: "lavender"
+            },
+            {
+                id: 3,
+                name: "Portable Power Bank 20000 mAh",
+                category: "electronics",
+                price: 1599,
+                oldPrice: 2499,
+                rating: 5,
+                reviewCount: "25,410",
+                discount: "36% off",
+                icon: "🔋",
+                background: "honeydew"
+            },
+            {
+                id: 4,
+                name: "Mechanical Gaming Keyboard, RGB",
+                category: "electronics",
+                price: 2799,
+                oldPrice: 4500,
+                rating: 4,
+                reviewCount: "6,120",
+                discount: "38% off",
+                icon: "⌨️",
+                background: "mistyrose"
+            },
+            {
+                id: 5,
+                name: "Men’s Running Shoes, lightweight",
+                category: "fashion",
+                price: 1899,
+                oldPrice: 3499,
+                rating: 4,
+                reviewCount: "15,233",
+                discount: "46% off",
+                icon: "👟",
+                background: "papayawhip"
+            },
+            {
+                id: 6,
+                name: "Classic Denim Jacket",
+                category: "fashion",
+                price: 2199,
+                oldPrice: 3999,
+                rating: 4,
+                reviewCount: "4,310",
+                discount: "45% off",
+                icon: "🧥",
+                background: "aliceblue"
+            },
+            {
+                id: 7,
+                name: "Polarized Sunglasses, UV400",
+                category: "fashion",
+                price: 699,
+                oldPrice: 1499,
+                rating: 4,
+                reviewCount: "9,033",
+                discount: "53% off",
+                icon: "🕶️",
+                background: "lemonchiffon"
+            },
+            {
+                id: 8,
+                name: "Leather Backpack, 25L laptop bag",
+                category: "fashion",
+                price: 1999,
+                oldPrice: 3200,
+                rating: 4,
+                reviewCount: "7,788",
+                discount: "38% off",
+                icon: "🎒",
+                background: "gainsboro"
+            },
+            {
+                id: 9,
+                name: "Non-stick Cookware Set, 5 pieces",
+                category: "home",
+                price: 2899,
+                oldPrice: 5499,
+                rating: 4,
+                reviewCount: "11,902",
+                discount: "47% off",
+                icon: "🍳",
+                background: "mistyrose"
+            },
+            {
+                id: 10,
+                name: "Ceramic Coffee Mug Set of 4",
+                category: "home",
+                price: 599,
+                oldPrice: 999,
+                rating: 5,
+                reviewCount: "18,450",
+                discount: "40% off",
+                icon: "☕",
+                background: "papayawhip"
+            },
+            {
+                id: 11,
+                name: "LED Desk Lamp, adjustable",
+                category: "home",
+                price: 849,
+                oldPrice: 1599,
+                rating: 4,
+                reviewCount: "5,320",
+                discount: "47% off",
+                icon: "💡",
+                background: "lemonchiffon"
+            },
+            {
+                id: 12,
+                name: "Indoor Plant with Ceramic Pot",
+                category: "home",
+                price: 449,
+                oldPrice: 799,
+                rating: 5,
+                reviewCount: "3,109",
+                discount: "44% off",
+                icon: "🪴",
+                background: "honeydew"
+            },
+            {
+                id: 13,
+                name: "Bestselling Mystery Novel, paperback",
+                category: "books",
+                price: 299,
+                oldPrice: 499,
+                rating: 5,
+                reviewCount: "30,211",
+                discount: "40% off",
+                icon: "📚",
+                background: "lavender"
+            },
+            {
+                id: 14,
+                name: "Yoga Mat, 6 mm anti-slip",
+                category: "sports",
+                price: 799,
+                oldPrice: 1499,
+                rating: 4,
+                reviewCount: "14,002",
+                discount: "47% off",
+                icon: "🧘",
+                background: "honeydew"
+            },
+            {
+                id: 15,
+                name: "Cricket Bat, English willow",
+                category: "sports",
+                price: 3499,
+                oldPrice: 5999,
+                rating: 4,
+                reviewCount: "2,188",
+                discount: "42% off",
+                icon: "🏏",
+                background: "papayawhip"
+            },
+            {
+                id: 16,
+                name: "Building Blocks Set, 500 pieces",
+                category: "toys",
+                price: 999,
+                oldPrice: 1799,
+                rating: 5,
+                reviewCount: "9,540",
+                discount: "44% off",
+                icon: "🧱",
+                background: "mistyrose"
+            }
+        ];
+
+        /* --------------------------------------------------
+           2. Website variables
+        -------------------------------------------------- */
+
+        const productGrid = document.getElementById("productGrid");
+        const categoryButtons = document.querySelectorAll(".category-button");
+        const cartItemCount = document.getElementById("cartItemCount");
+        const cartOverlay = document.getElementById("cartOverlay");
+        const cartItemsContainer = document.getElementById("cartItems");
+        const cartSubtotal = document.getElementById("cartSubtotal");
+        const placeOrderButton = document.getElementById("placeOrderButton");
+        const confirmationScreen = document.getElementById("confirmationScreen");
+        const confirmationItems = document.getElementById("confirmationItems");
+
+        // The cart stores the IDs of the products added by the customer.
+        const cart = new Set();
+
+        // This variable remembers which category is currently selected.
+        let selectedCategory = "all";
+
+        /* --------------------------------------------------
+           3. Helpful formatting function
+        -------------------------------------------------- */
+
+        function formatPrice(price) {
+            return "₹" + price.toLocaleString("en-IN");
+        }
+
+        /* --------------------------------------------------
+           4. Display products on the website
+        -------------------------------------------------- */
+
+        function displayProducts() {
+            productGrid.innerHTML = "";
+
+            // Show every product when "All" is selected.
+            // Otherwise, show products from the selected category only.
+            const visibleProducts = products.filter(function (product) {
+                return selectedCategory === "all" || product.category === selectedCategory;
+            });
+
+            visibleProducts.forEach(function (product) {
+                const productCard = document.createElement("article");
+                productCard.className = "product-card";
+
+                const stars = "★".repeat(product.rating) + "☆".repeat(5 - product.rating);
+                const isAlreadyAdded = cart.has(product.id);
+
+                productCard.innerHTML = `
+                    <div class="product-picture" style="background-color: ${product.background};">
+                        ${product.icon}
+                    </div>
+
+                    <h2 class="product-name">${product.name}</h2>
+
+                    <div class="product-rating">
+                        ${stars}
+                        <span class="review-count">${product.reviewCount}</span>
+                    </div>
+
+                    <p class="product-price">
+                        ${formatPrice(product.price)}
+                        <del class="old-price">${formatPrice(product.oldPrice)}</del>
+                    </p>
+
+                    <p class="delivery-message">
+                        ✔ Free delivery · ${product.discount}
+                    </p>
+
+                    <button
+                        class="add-to-cart-button ${isAlreadyAdded ? "added" : ""}"
+                        data-product-id="${product.id}"
+                        type="button"
+                    >
+                        ${isAlreadyAdded ? "Added ✓ (remove)" : "Add to cart"}
+                    </button>
+                `;
+
+                productGrid.appendChild(productCard);
+            });
+        }
+
+        /* --------------------------------------------------
+           5. Add a product or remove it from the cart
+        -------------------------------------------------- */
+
+        function changeCart(productId) {
+            if (cart.has(productId)) {
+                cart.delete(productId);
+            } else {
+                cart.add(productId);
+            }
+
+            displayProducts();
+            updateCart();
+        }
+
+        /* --------------------------------------------------
+           6. Calculate the total cart price
+        -------------------------------------------------- */
+
+        function calculateCartTotal() {
+            let total = 0;
+
+            cart.forEach(function (productId) {
+                const product = products.find(function (item) {
+                    return item.id === productId;
+                });
+
+                if (product) {
+                    total += product.price;
+                }
+            });
+
+            return total;
+        }
+
+        /* --------------------------------------------------
+           7. Update the cart display
+        -------------------------------------------------- */
+
+        function updateCart() {
+            cartItemsContainer.innerHTML = "";
+            cartItemCount.textContent = cart.size;
+
+            if (cart.size === 0) {
+                cartItemsContainer.innerHTML = `
+                    <p class="empty-cart-message">
+                        Your cart is empty. Add something you like.
+                    </p>
+                `;
+            } else {
+                cart.forEach(function (productId) {
+                    const product = products.find(function (item) {
+                        return item.id === productId;
+                    });
+
+                    if (!product) {
+                        return;
+                    }
+
+                    const cartRow = document.createElement("div");
+                    cartRow.className = "cart-item";
+
+                    cartRow.innerHTML = `
+                        <div>
+                            <span>${product.icon} ${product.name}</span>
+                            <button
+                                class="remove-item-button"
+                                data-product-id="${product.id}"
+                                type="button"
+                            >
+                                Remove
+                            </button>
+                        </div>
+
+                        <strong>${formatPrice(product.price)}</strong>
+                    `;
+
+                    cartItemsContainer.appendChild(cartRow);
+                });
+            }
+
+            cartSubtotal.textContent = formatPrice(calculateCartTotal());
+            placeOrderButton.disabled = cart.size === 0;
+        }
+
+        /* --------------------------------------------------
+           8. Open and close the shopping cart
+        -------------------------------------------------- */
+
+        function openCart() {
+            cartOverlay.classList.add("visible");
+            cartOverlay.setAttribute("aria-hidden", "false");
+        }
+
+        function closeCart() {
+            cartOverlay.classList.remove("visible");
+            cartOverlay.setAttribute("aria-hidden", "true");
+        }
+
+        /* --------------------------------------------------
+           9. Show the order confirmation screen
+        -------------------------------------------------- */
+
+        function placeOrder() {
+            if (cart.size === 0) {
+                return;
+            }
+
+            confirmationItems.innerHTML = "";
+
+            cart.forEach(function (productId) {
+                const product = products.find(function (item) {
+                    return item.id === productId;
+                });
+
+                if (!product) {
+                    return;
+                }
+
+                const confirmationRow = document.createElement("div");
+                confirmationRow.className = "cart-item";
+
+                confirmationRow.innerHTML = `
+                    <span>${product.icon} ${product.name}</span>
+                    <strong>${formatPrice(product.price)}</strong>
+                `;
+
+                confirmationItems.appendChild(confirmationRow);
+            });
+
+            const totalRow = document.createElement("div");
+            totalRow.className = "cart-total-row";
+            totalRow.innerHTML = `
+                <strong>Total</strong>
+                <strong>${formatPrice(calculateCartTotal())}</strong>
+            `;
+
+            confirmationItems.appendChild(totalRow);
+            closeCart();
+            confirmationScreen.hidden = false;
+        }
+
+        /* --------------------------------------------------
+           10. Connect buttons to their actions
+        -------------------------------------------------- */
+
+        // Product buttons: add a product or remove it again.
+        productGrid.addEventListener("click", function (event) {
+            const clickedButton = event.target.closest(".add-to-cart-button");
+
+            if (clickedButton) {
+                const productId = Number(clickedButton.dataset.productId);
+                changeCart(productId);
+            }
+        });
+
+        // Category buttons: filter products by category.
+        categoryButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                selectedCategory = button.dataset.category;
+
+                categoryButtons.forEach(function (categoryButton) {
+                    categoryButton.classList.remove("active");
+                });
+
+                button.classList.add("active");
+                displayProducts();
+            });
+        });
+
+        // Cart controls.
+        document.getElementById("openCartButton").addEventListener("click", openCart);
+        document.getElementById("closeCartButton").addEventListener("click", closeCart);
+
+        // Clicking the dark area outside the cart closes the cart.
+        cartOverlay.addEventListener("click", function (event) {
+            if (event.target === cartOverlay) {
+                closeCart();
+            }
+        });
+
+        // Remove a product using the Remove button inside the cart.
+        cartItemsContainer.addEventListener("click", function (event) {
+            const removeButton = event.target.closest(".remove-item-button");
+
+            if (removeButton) {
+                const productId = Number(removeButton.dataset.productId);
+                changeCart(productId);
+            }
+        });
+
+        // Place the sample order.
+        placeOrderButton.addEventListener("click", placeOrder);
+
+        // Continue shopping closes the confirmation and clears the cart.
+        document.getElementById("continueShoppingButton").addEventListener("click", function () {
+            cart.clear();
+            confirmationScreen.hidden = true;
+            displayProducts();
+            updateCart();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        // Skip the opening animation when the Skip button is clicked.
+        document.getElementById("skipIntroButton").addEventListener("click", function () {
+            document.getElementById("introScreen").style.display = "none";
+        });
+
+        // Pressing Escape closes the cart panel.
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeCart();
+            }
+        });
+
+        /* --------------------------------------------------
+           11. Load the products when the page opens
+        -------------------------------------------------- */
+
+        displayProducts();
+        updateCart();
+    </script>
+</body>
+</html>
